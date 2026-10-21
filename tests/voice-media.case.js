@@ -185,6 +185,8 @@ test("media permission finishing after hangup stops every returned track", async
     });
   const manager = create();
   const pending = manager.initialize(true);
+  // Initialization now obtains ICE configuration before asking for devices.
+  await Promise.resolve();
   manager.cleanup();
   resolve(new Stream([microphone, camera]));
   await pending;
@@ -262,4 +264,24 @@ test("turning camera off during screen sharing preserves the screen and restores
   expect(screen.readyState).toBe("ended");
   expect(microphone.readyState).toBe("live");
   manager.cleanup();
+});
+
+test("hangup during relay credential retrieval never opens media or a peer", async () => {
+  const previousFetch = globalThis.fetch;
+  process.env.NEXT_PUBLIC_CALL_ICE_CONFIG_URL = "/__qa/ice";
+  let resolve;
+  globalThis.fetch = () => new Promise(done => { resolve = done; });
+  const previousPeer = Peer.latest;
+  try {
+    const manager = create();
+    const pending = manager.initialize(false);
+    manager.cleanup();
+    resolve(Response.json({iceServers:[{urls:"turn:local:3478",username:"temporary",credential:"temporary"}]}));
+    await pending;
+    expect(requests).toEqual([]);
+    expect(Peer.latest).toBe(previousPeer);
+  } finally {
+    globalThis.fetch = previousFetch;
+    delete process.env.NEXT_PUBLIC_CALL_ICE_CONFIG_URL;
+  }
 });

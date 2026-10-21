@@ -181,7 +181,7 @@ SDP/ICE setup use the IQ calls table; audio, camera video and screen sharing use
 browser WebRTC. Camera and screen sharing are optional after an audio call starts.
 Media stops on hangup or wallet change. Signaling still needs wallet-signed
 transactions and a working Solana RPC subscription. Google STUN is configured;
-there is no TURN relay or closed-app push delivery. Recording/proof export is not
+TURN is optional; closed-app push delivery is not implemented. Recording/proof export is not
 included.
 
 
@@ -271,3 +271,25 @@ This does not disable wallet approvals, suppress Phantom warnings, or add a
 Lighthouse dependency. Phantom manages its own runtime assertions. A wallet's
 simulation network must also match the app's target chain; local-validator
 acceptance is not public-devnet or mainnet wallet acceptance.
+
+### Optional TURN relay
+
+Without TURN configuration, calls retain the existing Google STUN setup. This can
+fail on restrictive networks. Set `NEXT_PUBLIC_CALL_ICE_CONFIG_URL` to your
+authenticated, rate-limited credential issuer. It must return `iceServers` with
+short-lived TURN credentials; optional `expiresAt` is an epoch time in milliseconds.
+The app fetches credentials once per call, without caching, before opening devices.
+An issuer failure stops setup rather than silently changing the network/privacy policy.
+No credential issuer or public relay is deployed by this change. Cloudflare TURN,
+coturn, or another standards-compliant provider can supply those credentials.
+
+`NEXT_PUBLIC_CALL_ICE_POLICY=all` permits direct connections with TURN fallback.
+`relay` uses only TURN candidates, concealing the caller IP from the other peer.
+The relay still sees IP addresses, timing, and traffic volume; WebRTC media remains
+encrypted between peers. Wallet identities and call-control transactions remain
+public on Solana. TURN is not anonymity or closed-app call notification.
+
+Keep master TURN/API keys server-side. Do not publish the loopback QA issuer or its
+credentials. Credential lifetime must cover the maximum supported call duration;
+in-call credential renewal/ICE restart and cross-network/mobile acceptance need
+separate validation before a production deployment.

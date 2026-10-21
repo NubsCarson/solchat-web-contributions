@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "bun test tests && bun test ./tests/wallet-connection.case.jsx && bun test ./tests/app-connection.case.jsx && bun test ./tests/account-subscription.case.jsx && bun test ./tests/call-signaling.case.js && bun test ./tests/voice-media.case.js && bun test ./tests/voice-playback.case.jsx && bun test ./tests/voice-lifecycle.case.jsx"
+    "test": "bun test tests && bun test ./tests/wallet-connection.case.jsx && bun test ./tests/app-connection.case.jsx && bun test ./tests/account-subscription.case.jsx && bun test ./tests/call-signaling.case.js && bun test ./tests/call-ice.case.js && bun test ./tests/voice-media.case.js && bun test ./tests/voice-playback.case.jsx && bun test ./tests/voice-lifecycle.case.jsx"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.32.1",

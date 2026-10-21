@@ -1,6 +1,6 @@
-import { ICE_SERVERS } from "./types";
+import { getCallIceConfiguration } from "./ice-config";
 
-// Media stays peer-to-peer. Reserve video during audio setup so adding a camera
+// Media stays encrypted between peers, including over an optional TURN relay. Reserve video during audio setup so adding a camera
 // or sharing a screen needs replaceTrack, not another on-chain negotiation.
 export class WebRTCManager {
   private pc: RTCPeerConnection | null = null;
@@ -26,7 +26,9 @@ export class WebRTCManager {
   ) {}
 
   async initialize(video = false): Promise<void> {
-    this.pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+    const configuration = await getCallIceConfiguration();
+    if (this.disposed) return;
+    this.pc = new RTCPeerConnection(configuration);
     this.pc.onicecandidate = (event) => {
       if (event.candidate) this.candidates.push(event.candidate);
     };
